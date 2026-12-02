@@ -6,6 +6,12 @@
         "components": [
           { "/": "/kiplou/rejoindre/*", "comment": "Invitation à une liste partagée Kiplou" }
         ]
+      },
+      {
+        "appIDs": ["SAMH2SG2SF.com.chrguy.nota"],
+        "components": [
+          { "/": "/kumki/note/*", "comment": "Note envoyée avec Kumki (US-87)" }
+        ]
       }
     ]
   }

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Kumki — Note</title>
+<!--
+  US-87 : page ouverte par le lien d'une note envoyée avec Kumki, quand le destinataire n'a pas l'app.
+  La note est dans le lien, après le « # » : cette partie n'est jamais envoyée au serveur.
+  Rien n'est enregistré ni compté ici (ni cookie, ni statistiques).
+-->
+<style>
+  :root { --vert: #0f3b29; --vert2: #1e7a55; --creme: #f6f0e1; --carte: #fbf7ec; --trait: #0b2a1d; --discret: #6a5d47; --jaune: #fccb2e; --tirets: #d6c9a8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--creme); color: var(--vert); line-height: 1.5; font-size: 16px; min-height: 100vh; }
+  header { background: var(--vert); color: var(--creme); padding: 22px 16px 20px; text-align: center; }
+  header h1 { font-size: 26px; letter-spacing: .5px; }
+  header p { opacity: .85; margin-top: 2px; font-size: 15px; }
+  main { max-width: 520px; margin: 0 auto; padding: 22px 16px 48px; }
+  .carte { background: var(--carte); border: 2.5px solid var(--trait); border-radius: 22px; box-shadow: 0 5px 0 var(--trait); padding: 18px 18px 16px; }
+  .type { font-size: 13px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--discret); }
+  .titre { font-size: 28px; font-weight: 800; line-height: 1.2; margin: 4px 0 6px; overflow-wrap: anywhere; }
+  .ligne { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-weight: 600; overflow-wrap: anywhere; }
+  .ligne span:first-child { width: 22px; flex: none; text-align: center; }
+  .note { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed var(--tirets); color: var(--discret); white-space: pre-line; overflow-wrap: anywhere; }
+  .boutons { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
+  .bouton { display: block; text-align: center; text-decoration: none; font-weight: 800; font-size: 17px; border: 2.5px solid var(--trait); border-radius: 999px; padding: 15px 18px; }
+  .principal { background: var(--vert2); color: #fff; box-shadow: 0 4px 0 var(--trait); }
+  .second { background: var(--carte); color: var(--vert); }
+  .aide { color: var(--discret); font-size: 14px; text-align: center; margin-top: 18px; }
+  .erreur { background: #fbe3d3; color: #9a3412; border: 1.5px solid #9a3412; border-radius: 16px; padding: 14px 16px; font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kumki 🐘</h1>
+  <p id="envoye"></p>
+</header>
+<main>
+  <div id="erreur" class="erreur" hidden></div>
+  <div id="carte" class="carte" hidden>
+    <div id="type" class="type"></div>
+    <div id="titre" class="titre"></div>
+    <div id="lignes"></div>
+    <div id="note" class="note" hidden></div>
+  </div>
+  <div class="boutons">
+    <a id="ouvrir" class="bouton principal" href="#"></a>
+    <a id="telecharger" class="bouton second" href="https://apps.apple.com/app/id6839696925"></a>
+  </div>
+  <p id="aide" class="aide"></p>
+</main>
+<script>
+(function () {
+  var T = {
+    fr: { envoye: "On vous a envoyé cette note", ouvrir: "Ouvrir dans Kumki", telecharger: "Télécharger Kumki sur l'App Store",
+          aide: "Vous avez Kumki ? Touchez « Ouvrir dans Kumki » pour ajouter la note à vos notes. Cette note n'est enregistrée nulle part : elle est dans le lien.",
+          erreur: "Ce lien est incomplet. Demandez à la personne de vous renvoyer la note.", avant: "Avant : ", a: " à ",
+          types: { faire: "À faire", idee: "Idée", decouvrir: "À découvrir", astuce: "Astuce" } },
+    en: { envoye: "Someone sent you this note", ouvrir: "Open in Kumki", telecharger: "Download Kumki on the App Store",
+          aide: "Have Kumki? Tap “Open in Kumki” to add the note to your notes. This note isn't stored anywhere: it's in the link.",
+          erreur: "This link is incomplete. Ask the person to send you the note again.", avant: "Before: ", a: " at ",
+          types: { faire: "To do", idee: "Idea", decouvrir: "To discover", astuce: "Tip" } },
+    es: { envoye: "Te han enviado esta nota", ouvrir: "Abrir en Kumki", telecharger: "Descargar Kumki en el App Store",
+          aide: "¿Tienes Kumki? Toca «Abrir en Kumki» para añadir la nota a tus notas. Esta nota no se guarda en ningún sitio: está en el enlace.",
+          erreur: "Este enlace está incompleto. Pide a la persona que te reenvíe la nota.", avant: "Antes de: ", a: ", ",
+          types: { faire: "Por hacer", idee: "Idea", decouvrir: "Por descubrir", astuce: "Truco" } },
+    pt: { envoye: "Enviaram-lhe esta nota", ouvrir: "Abrir no Kumki", telecharger: "Descarregar o Kumki na App Store",
+          aide: "Tem o Kumki? Toque em «Abrir no Kumki» para adicionar a nota às suas notas. Esta nota não fica guardada em lado nenhum: está no link.",
+          erreur: "Este link está incompleto. Peça à pessoa que lhe reenvie a nota.", avant: "Antes de: ", a: ", ",
+          types: { faire: "A fazer", idee: "Ideia", decouvrir: "A descobrir", astuce: "Dica" } },
+    de: { envoye: "Jemand hat dir diese Notiz geschickt", ouvrir: "In Kumki öffnen", telecharger: "Kumki im App Store laden",
+          aide: "Du hast Kumki? Tippe auf „In Kumki öffnen“, um die Notiz zu deinen Notizen hinzuzufügen. Die Notiz ist nirgends gespeichert: Sie steckt im Link.",
+          erreur: "Dieser Link ist unvollständig. Bitte die Person, dir die Notiz noch einmal zu schicken.", avant: "Bis: ", a: " um ",
+          types: { faire: "Zu tun", idee: "Idee", decouvrir: "Zu entdecken", astuce: "Tipp" } },
+    it: { envoye: "Ti hanno inviato questa nota", ouvrir: "Apri in Kumki", telecharger: "Scarica Kumki dall'App Store",
+          aide: "Hai Kumki? Tocca «Apri in Kumki» per aggiungere la nota alle tue note. Questa nota non è salvata da nessuna parte: è nel link.",
+          erreur: "Questo link è incompleto. Chiedi alla persona di rimandarti la nota.", avant: "Entro: ", a: ", ore ",
+          types: { faire: "Da fare", idee: "Idea", decouvrir: "Da scoprire", astuce: "Consiglio" } }
+  };
+  var langues = (navigator.languages || [navigator.language || "fr"]).map(function (l) { return String(l).slice(0, 2).toLowerCase(); });
+  var langue = langues.filter(function (l) { return T[l]; })[0] || "en";
+  var t = T[langue];
+  document.documentElement.lang = langue;
+  function texte(id, valeur) { document.getElementById(id).textContent = valeur; }
+  texte("envoye", t.envoye);
+  texte("ouvrir", t.ouvrir);
+  texte("telecharger", t.telecharger);
+  texte("aide", t.aide);
+
+  var code = location.hash.replace(/^#/, "");
+  // Bouton « Ouvrir dans Kumki » : le schéma de l'app (un lien universel ne rouvre pas l'app depuis sa propre page).
+  document.getElementById("ouvrir").href = "kumki://note#" + code;
+
+  function lire(c) {
+    var b64 = c.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var octets = Uint8Array.from(atob(b64), function (x) { return x.charCodeAt(0); });
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(octets));
+  }
+  var n = null;
+  try { n = code ? lire(code) : null; } catch (e) { n = null; }
+  if (!n || typeof n.t !== "string" || !n.t.trim()) {
+    var err = document.getElementById("erreur");
+    err.textContent = t.erreur;
+    err.hidden = false;
+    document.getElementById("ouvrir").hidden = true;
+    return;
+  }
+
+  function chaine(v) { return typeof v === "string" && v.trim() ? v.trim() : null; }
+  texte("type", t.types[n.y] || t.types.faire);
+  texte("titre", n.t.trim());
+  var lignes = document.getElementById("lignes");
+  function ajouter(icone, valeur) {
+    if (!valeur) return;
+    var l = document.createElement("div");
+    l.className = "ligne";
+    var a = document.createElement("span"); a.textContent = icone;
+    var b = document.createElement("span"); b.textContent = valeur;
+    l.appendChild(a); l.appendChild(b);
+    lignes.appendChild(l);
+  }
+  var d = chaine(n.d);
+  var m = d && d.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (m) {
+    // Heure locale de l'expéditeur, sans fuseau : affichée telle quelle.
+    var date = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    var options = { weekday: "long", day: "numeric", month: "long" };
+    if (date.getFullYear() !== new Date().getFullYear()) options.year = "numeric";
+    var jour = date.toLocaleDateString(langue, options);
+    var heure = date.toLocaleTimeString(langue, { hour: "numeric", minute: "2-digit" });
+    var dateTexte = jour.charAt(0).toUpperCase() + jour.slice(1) + t.a + heure;
+    ajouter("📅", (n.l === 1 ? t.avant : "") + dateTexte);
+  }
+  ajouter("🔁", chaine(n.rl));
+  ajouter("📍", chaine(n.a));
+  if (chaine(n.p)) ajouter("📞", [chaine(n.c), chaine(n.p)].filter(Boolean).join(" "));
+  ajouter("✉️", chaine(n.m));
+  ajouter("🌐", chaine(n.s));
+  var note = chaine(n.n);
+  if (note) {
+    var bloc = document.getElementById("note");
+    bloc.textContent = n.y === "astuce" ? note.split("\n").map(function (e) { return "• " + e; }).join("\n") : note;
+    bloc.hidden = false;
+  }
+  document.getElementById("carte").hidden = false;
+  document.title = "Kumki — " + n.t.trim();
+})();
+</script>
+</body>
+</html>
