@@ -29,6 +29,7 @@
   .principal { background: var(--vert2); color: #fff; box-shadow: 0 4px 0 var(--trait); }
   .second { background: var(--carte); color: var(--vert); }
   .aide { color: var(--discret); font-size: 14px; text-align: center; margin-top: 18px; }
+  .maj { background: #fff6d6; border: 1.5px solid var(--jaune); border-radius: 16px; padding: 12px 14px; font-weight: 600; text-align: center; margin-top: 14px; }
   .erreur { background: #fbe3d3; color: #9a3412; border: 1.5px solid #9a3412; border-radius: 16px; padding: 14px 16px; font-weight: 600; }
   [hidden] { display: none !important; }
 </style>
@@ -50,32 +51,33 @@
     <a id="ouvrir" class="bouton principal" href="#"></a>
     <a id="telecharger" class="bouton second" href="https://apps.apple.com/app/id6839696925"></a>
   </div>
+  <p id="maj" class="maj" hidden></p>
   <p id="aide" class="aide"></p>
 </main>
 <script>
 (function () {
   var T = {
-    fr: { envoye: "On vous a envoyé cette note", ouvrir: "Ouvrir dans Kumki", telecharger: "Télécharger Kumki sur l'App Store",
+    fr: { envoye: "On vous a envoyé cette note", maj: "Rien ne s'ouvre ? Votre Kumki est trop ancienne pour recevoir des notes : mettez-la à jour depuis l'App Store, puis touchez à nouveau « Ouvrir dans Kumki ».", ouvrir: "Ouvrir dans Kumki", telecharger: "Télécharger Kumki sur l'App Store",
           aide: "Vous avez Kumki ? Touchez « Ouvrir dans Kumki » pour ajouter la note à vos notes. Cette note n'est enregistrée nulle part : elle est dans le lien.",
           erreur: "Ce lien est incomplet. Demandez à la personne de vous renvoyer la note.", avant: "Avant : ", a: " à ",
           types: { faire: "À faire", idee: "Idée", decouvrir: "À découvrir", astuce: "Astuce" } },
-    en: { envoye: "Someone sent you this note", ouvrir: "Open in Kumki", telecharger: "Download Kumki on the App Store",
+    en: { envoye: "Someone sent you this note", maj: "Nothing opens? Your Kumki is too old to receive notes: update it from the App Store, then tap “Open in Kumki” again.", ouvrir: "Open in Kumki", telecharger: "Download Kumki on the App Store",
           aide: "Have Kumki? Tap “Open in Kumki” to add the note to your notes. This note isn't stored anywhere: it's in the link.",
           erreur: "This link is incomplete. Ask the person to send you the note again.", avant: "Before: ", a: " at ",
           types: { faire: "To do", idee: "Idea", decouvrir: "To discover", astuce: "Tip" } },
-    es: { envoye: "Te han enviado esta nota", ouvrir: "Abrir en Kumki", telecharger: "Descargar Kumki en el App Store",
+    es: { envoye: "Te han enviado esta nota", maj: "¿No se abre nada? Tu Kumki es demasiado antigua para recibir notas: actualízala desde el App Store y vuelve a tocar «Abrir en Kumki».", ouvrir: "Abrir en Kumki", telecharger: "Descargar Kumki en el App Store",
           aide: "¿Tienes Kumki? Toca «Abrir en Kumki» para añadir la nota a tus notas. Esta nota no se guarda en ningún sitio: está en el enlace.",
           erreur: "Este enlace está incompleto. Pide a la persona que te reenvíe la nota.", avant: "Antes de: ", a: ", ",
           types: { faire: "Por hacer", idee: "Idea", decouvrir: "Por descubrir", astuce: "Truco" } },
-    pt: { envoye: "Enviaram-lhe esta nota", ouvrir: "Abrir no Kumki", telecharger: "Descarregar o Kumki na App Store",
+    pt: { envoye: "Enviaram-lhe esta nota", maj: "Nada abre? O seu Kumki é demasiado antigo para receber notas: atualize-o na App Store e toque de novo em «Abrir no Kumki».", ouvrir: "Abrir no Kumki", telecharger: "Descarregar o Kumki na App Store",
           aide: "Tem o Kumki? Toque em «Abrir no Kumki» para adicionar a nota às suas notas. Esta nota não fica guardada em lado nenhum: está no link.",
           erreur: "Este link está incompleto. Peça à pessoa que lhe reenvie a nota.", avant: "Antes de: ", a: ", ",
           types: { faire: "A fazer", idee: "Ideia", decouvrir: "A descobrir", astuce: "Dica" } },
-    de: { envoye: "Jemand hat dir diese Notiz geschickt", ouvrir: "In Kumki öffnen", telecharger: "Kumki im App Store laden",
+    de: { envoye: "Jemand hat dir diese Notiz geschickt", maj: "Nichts öffnet sich? Dein Kumki ist zu alt, um Notizen zu empfangen: Aktualisiere es im App Store und tippe dann erneut auf „In Kumki öffnen“.", ouvrir: "In Kumki öffnen", telecharger: "Kumki im App Store laden",
           aide: "Du hast Kumki? Tippe auf „In Kumki öffnen“, um die Notiz zu deinen Notizen hinzuzufügen. Die Notiz ist nirgends gespeichert: Sie steckt im Link.",
           erreur: "Dieser Link ist unvollständig. Bitte die Person, dir die Notiz noch einmal zu schicken.", avant: "Bis: ", a: " um ",
           types: { faire: "Zu tun", idee: "Idee", decouvrir: "Zu entdecken", astuce: "Tipp" } },
-    it: { envoye: "Ti hanno inviato questa nota", ouvrir: "Apri in Kumki", telecharger: "Scarica Kumki dall'App Store",
+    it: { envoye: "Ti hanno inviato questa nota", maj: "Non si apre nulla? Il tuo Kumki è troppo vecchio per ricevere note: aggiornalo dall'App Store, poi tocca di nuovo «Apri in Kumki».", ouvrir: "Apri in Kumki", telecharger: "Scarica Kumki dall'App Store",
           aide: "Hai Kumki? Tocca «Apri in Kumki» per aggiungere la nota alle tue note. Questa nota non è salvata da nessuna parte: è nel link.",
           erreur: "Questo link è incompleto. Chiedi alla persona di rimandarti la nota.", avant: "Entro: ", a: ", ore ",
           types: { faire: "Da fare", idee: "Idea", decouvrir: "Da scoprire", astuce: "Consiglio" } }
@@ -93,6 +95,21 @@
   var code = location.hash.replace(/^#/, "");
   // Bouton « Ouvrir dans Kumki » : le schéma de l'app (un lien universel ne rouvre pas l'app depuis sa propre page).
   document.getElementById("ouvrir").href = "kumki://note#" + code;
+  // Une Kumki trop ancienne (sans US-87) ne connaît pas kumki:// : rien ne s'ouvre, ou le navigateur
+  // dit « adresse introuvable ». Si la page est toujours là peu après, on conseille la mise à jour.
+  var maj = document.getElementById("maj");
+  var partie = false;
+  // Kumki s'est ouverte : la page passe en arrière-plan, le conseil n'a pas lieu d'être.
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { partie = true; maj.hidden = true; } });
+  window.addEventListener("pagehide", function () { partie = true; });
+  document.getElementById("ouvrir").addEventListener("click", function () {
+    partie = false;
+    setTimeout(function () {
+      if (partie || document.hidden) return;
+      maj.textContent = t.maj;
+      maj.hidden = false;
+    }, 2500);
+  });
 
   function lire(c) {
     var b64 = c.replace(/-/g, "+").replace(/_/g, "/");
